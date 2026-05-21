@@ -14,6 +14,9 @@ export default function Navbar() {
           <Link to="/" className={location.pathname === '/' ? 'active' : ''}>
             חיפוש דירות
           </Link>
+          <Link to="/progress" className={`btn-progress ${location.pathname === '/progress' ? 'active' : ''}`}>
+            ניתוח התקדמות
+          </Link>
           <Link to="/post" className={`btn-post ${location.pathname === '/post' ? 'active' : ''}`}>
             + פרסם מודעה
           </Link>

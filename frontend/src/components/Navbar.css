@@ -53,3 +53,17 @@
 .navbar-links .btn-post:hover {
   background: #c1121f;
 }
+
+.navbar-links .btn-progress {
+  background: #0077b6;
+  color: #fff !important;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.navbar-links .btn-progress:hover,
+.navbar-links .btn-progress.active {
+  background: #005f8a;
+}

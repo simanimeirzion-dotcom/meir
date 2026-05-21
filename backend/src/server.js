@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const { v4: uuidv4 } = require('uuid');
 const { listings, messages } = require('./db');
+const { baselineProject } = require('./progressData');
+const { runFullAnalysis } = require('./progressEngine');
 
 const app = express();
 app.use(cors());
@@ -91,6 +93,39 @@ app.post('/api/messages', (req, res) => {
 app.get('/api/messages/:listingId', (req, res) => {
   const result = messages.filter(m => m.listingId === req.params.listingId);
   res.json(result);
+});
+
+// ── Progress Integrity API ────────────────────────────────────────────────────
+
+// Full analysis (cached per process – recalculate on demand)
+let _analysisCache = null;
+function getAnalysis() {
+  if (!_analysisCache) _analysisCache = runFullAnalysis(baselineProject);
+  return _analysisCache;
+}
+
+app.get('/api/progress/project', (req, res) => {
+  res.json(getAnalysis());
+});
+
+app.get('/api/progress/scurve', (req, res) => {
+  const { sCurveData } = getAnalysis();
+  res.json(sCurveData);
+});
+
+app.get('/api/progress/summary', (req, res) => {
+  const { summary, projectInfo } = getAnalysis();
+  res.json({ summary, projectInfo });
+});
+
+app.get('/api/progress/snapshot/:month', (req, res) => {
+  const month = parseInt(req.params.month, 10);
+  const analysis = getAnalysis();
+  const snap = analysis.snapshotAnalyses.find(s => s.month === month);
+  if (!snap) return res.status(404).json({ error: 'חודש לא נמצא' });
+  const ev = analysis.earnedValueSeries.find(e => e.month === month);
+  const paper = analysis.paperProgress.find(p => p.month === month);
+  res.json({ snapshot: snap, earnedValue: ev, paperProgress: paper });
 });
 
 const PORT = process.env.PORT || 5000;
